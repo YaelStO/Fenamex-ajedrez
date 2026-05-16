@@ -1,0 +1,137 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: femexajedrez-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_HOST: '%'
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --default-authentication-plugin=mysql_native_password
+
+  service-registry:
+    build:
+      context: ./backend
+      dockerfile: service-registry/Dockerfile
+    container_name: service-registry
+    ports:
+      - "8761:8761"
+
+  config-server:
+    build:
+      context: ./backend
+      dockerfile: config-server/Dockerfile
+    container_name: config-server
+    ports:
+      - "8888:8888"
+    depends_on:
+      - service-registry
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-registry:8761/eureka/
+
+  api-gateway:
+    build:
+      context: ./backend
+      dockerfile: api-gateway/Dockerfile
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - service-registry
+      - config-server
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-registry:8761/eureka/
+
+  auth-service:
+    build:
+      context: ./backend
+      dockerfile: auth-service/Dockerfile
+    container_name: auth-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mysql
+      - service-registry
+    environment:
+      - DB_USERNAME=root
+      - DB_PASSWORD=root
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/femexajedrez_auth?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-registry:8761/eureka/
+
+  member-service:
+    build:
+      context: ./backend
+      dockerfile: member-service/Dockerfile
+    container_name: member-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      - mysql
+      - service-registry
+    environment:
+      - DB_USERNAME=root
+      - DB_PASSWORD=root
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/femexajedrez_members?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-registry:8761/eureka/
+    volumes:
+      - members_uploads:/root/femexajedrez-uploads/members
+
+  rating-service:
+    build:
+      context: ./backend
+      dockerfile: rating-service/Dockerfile
+    container_name: rating-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      - mysql
+      - service-registry
+    environment:
+      - DB_USERNAME=root
+      - DB_PASSWORD=root
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/femexajedrez_ratings?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-registry:8761/eureka/
+
+  post-service:
+    build:
+      context: ./backend
+      dockerfile: post-service/Dockerfile
+    container_name: post-service
+    ports:
+      - "8084:8084"
+    depends_on:
+      - mysql
+      - service-registry
+    environment:
+      - DB_USERNAME=root
+      - DB_PASSWORD=root
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/femexajedrez_posts?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-registry:8761/eureka/
+    volumes:
+      - posts_uploads:/root/femexajedrez-uploads/posts
+
+  club-service:
+    build:
+      context: ./backend
+      dockerfile: club-service/Dockerfile
+    container_name: club-service
+    ports:
+      - "8085:8085"
+    depends_on:
+      - mysql
+      - service-registry
+    environment:
+      - DB_USERNAME=root
+      - DB_PASSWORD=root
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/femexajedrez_clubs?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-registry:8761/eureka/
+
+volumes:
+  mysql_data:
+  members_uploads:
+  posts_uploads:

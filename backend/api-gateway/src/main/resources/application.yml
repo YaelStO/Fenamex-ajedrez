@@ -1,0 +1,25 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins: "http://localhost:5173,http://localhost:3000"
+            allowed-methods: "*"
+            allowed-headers: "*"
+            allow-credentials: true
+
+jwt:
+  secret: ${JWT_SECRET:Femexajedrez2024SecretKeyForJWTTokenValidationMustBe256BitsLong!}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

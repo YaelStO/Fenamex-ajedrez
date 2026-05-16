@@ -1,0 +1,308 @@
+{
+  "info": {
+    "name": "FEMEXAJEDREZ API",
+    "description": "Colección de pruebas para la API de la Federación de Ajedrez de México",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+  "item": [
+    {
+      "name": "Auth Service",
+      "item": [
+        {
+          "name": "Login Admin",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "if (pm.response.code === 200) {",
+                "  var json = pm.response.json();",
+                "  pm.collectionVariables.set('token', json.token);",
+                "  pm.environment.set('token', json.token);",
+                "  pm.test('Login exitoso - token recibido', () => {",
+                "    pm.expect(json.token).to.not.be.empty;",
+                "    pm.expect(json.role).to.eql('ROLE_ADMIN');",
+                "  });",
+                "}"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"admin\", \"password\": \"admin123\"}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Registrar Usuario",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"club1\", \"email\": \"club1@test.com\", \"password\": \"password123\", \"fullName\": \"Club Uno\", \"role\": \"CLUB\", \"clubId\": 1}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Obtener Usuario Actual",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Club Service",
+      "item": [
+        {
+          "name": "Crear Asociación",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Asociación de Ajedrez de Jalisco\", \"state\": \"Jalisco\", \"email\": \"jalisco@femexajedrez.mx\", \"phone\": \"3312345678\", \"address\": \"Guadalajara, Jal.\"}"
+            },
+            "url": { "raw": "{{baseUrl}}/clubs/associations", "host": ["{{baseUrl}}"], "path": ["clubs", "associations"] }
+          }
+        },
+        {
+          "name": "Listar Asociaciones",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/clubs/associations", "host": ["{{baseUrl}}"], "path": ["clubs", "associations"] }
+          }
+        },
+        {
+          "name": "Crear Club",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Club de Ajedrez UDG\", \"location\": \"Guadalajara, Jal.\", \"email\": \"udg@club.mx\", \"state\": \"Jalisco\", \"associationId\": 1, \"phone\": \"3312345678\"}"
+            },
+            "url": { "raw": "{{baseUrl}}/clubs", "host": ["{{baseUrl}}"], "path": ["clubs"] }
+          }
+        },
+        {
+          "name": "Listar Clubes",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/clubs", "host": ["{{baseUrl}}"], "path": ["clubs"] }
+          }
+        },
+        {
+          "name": "Club por ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/clubs/1", "host": ["{{baseUrl}}"], "path": ["clubs", "1"] }
+          }
+        },
+        {
+          "name": "Clubes por Asociación",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/clubs/by-association/1", "host": ["{{baseUrl}}"], "path": ["clubs", "by-association", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Member Service",
+      "item": [
+        {
+          "name": "Crear Afiliado",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {"key": "names", "value": "Juan Carlos", "type": "text"},
+                {"key": "paterno", "value": "Pérez", "type": "text"},
+                {"key": "materno", "value": "García", "type": "text"},
+                {"key": "fenamacId", "value": "FEN001", "type": "text"},
+                {"key": "fideId", "value": "5100001", "type": "text"},
+                {"key": "curp", "value": "PEGJ900101HDFRRN01", "type": "text"},
+                {"key": "email", "value": "juan@email.com", "type": "text"},
+                {"key": "phone", "value": "5512345678", "type": "text"},
+                {"key": "state", "value": "CDMX", "type": "text"},
+                {"key": "city", "value": "Ciudad de México", "type": "text"},
+                {"key": "birthday", "value": "1990-01-01", "type": "text"},
+                {"key": "jugadorTitle", "value": "Maestro FIDE", "type": "text"},
+                {"key": "clubId", "value": "1", "type": "text"},
+                {"key": "associationId", "value": "1", "type": "text"}
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/members", "host": ["{{baseUrl}}"], "path": ["members"] }
+          }
+        },
+        {
+          "name": "Listar Afiliados",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/members", "host": ["{{baseUrl}}"], "path": ["members"] }
+          }
+        },
+        {
+          "name": "Buscar Afiliados",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/members/search?q=Juan", "host": ["{{baseUrl}}"], "path": ["members", "search"], "query": [{"key": "q", "value": "Juan"}] }
+          }
+        },
+        {
+          "name": "Validar Afiliado",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/members/1/validate", "host": ["{{baseUrl}}"], "path": ["members", "1", "validate"] }
+          }
+        },
+        {
+          "name": "Pendientes de Validación",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/members/pending-validation", "host": ["{{baseUrl}}"], "path": ["members", "pending-validation"] }
+          }
+        },
+        {
+          "name": "Descargar Credencial PDF",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/members/1/credential", "host": ["{{baseUrl}}"], "path": ["members", "1", "credential"] }
+          }
+        },
+        {
+          "name": "Eliminar Afiliado",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/members/1", "host": ["{{baseUrl}}"], "path": ["members", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rating Service",
+      "item": [
+        {
+          "name": "Subir Rating Estándar (XLSX)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{"key": "file", "type": "file", "src": "/path/to/standard_ratings.xlsx"}]
+            },
+            "url": { "raw": "{{baseUrl}}/ratings/upload/STANDARD", "host": ["{{baseUrl}}"], "path": ["ratings", "upload", "STANDARD"] }
+          }
+        },
+        {
+          "name": "Subir Rating Rápido (XLSX)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{"key": "file", "type": "file", "src": "/path/to/rapid_ratings.xlsx"}]
+            },
+            "url": { "raw": "{{baseUrl}}/ratings/upload/RAPID", "host": ["{{baseUrl}}"], "path": ["ratings", "upload", "RAPID"] }
+          }
+        },
+        {
+          "name": "Subir Rating Blitz (XLSX)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{"key": "file", "type": "file", "src": "/path/to/blitz_ratings.xlsx"}]
+            },
+            "url": { "raw": "{{baseUrl}}/ratings/upload/BLITZ", "host": ["{{baseUrl}}"], "path": ["ratings", "upload", "BLITZ"] }
+          }
+        },
+        {
+          "name": "Búsqueda Combinada",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/ratings/search?q=Pérez", "host": ["{{baseUrl}}"], "path": ["ratings", "search"], "query": [{"key": "q", "value": "Pérez"}] }
+          }
+        },
+        {
+          "name": "Ratings por Tipo",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/ratings/type/STANDARD", "host": ["{{baseUrl}}"], "path": ["ratings", "type", "STANDARD"] }
+          }
+        },
+        {
+          "name": "Descargar XLSX",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/ratings/download?type=STANDARD", "host": ["{{baseUrl}}"], "path": ["ratings", "download"], "query": [{"key": "type", "value": "STANDARD"}] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Post Service",
+      "item": [
+        {
+          "name": "Crear Publicación",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {"key": "title", "value": "Convocatoria Nacional 2024", "type": "text"},
+                {"key": "description", "value": "Se invita a todos los jugadores afiliados a participar en el Campeonato Nacional 2024.", "type": "text"},
+                {"key": "published", "value": "true", "type": "text"}
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/posts", "host": ["{{baseUrl}}"], "path": ["posts"] }
+          }
+        },
+        {
+          "name": "Listar Publicaciones",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/posts", "host": ["{{baseUrl}}"], "path": ["posts"] }
+          }
+        },
+        {
+          "name": "Publicaciones Públicas",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/posts/public", "host": ["{{baseUrl}}"], "path": ["posts", "public"] }
+          }
+        },
+        {
+          "name": "Publicación por ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/posts/1", "host": ["{{baseUrl}}"], "path": ["posts", "1"] }
+          }
+        },
+        {
+          "name": "Eliminar Publicación",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/posts/1", "host": ["{{baseUrl}}"], "path": ["posts", "1"] }
+          }
+        }
+      ]
+    }
+  ]
+}
